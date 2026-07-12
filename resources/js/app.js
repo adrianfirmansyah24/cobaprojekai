@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const badge = document.getElementById('cobabotBadge');
 
   let isOpen = false;
-  let hasInteracted = false;
   const conversation = [];
 
   function toggle() {
@@ -17,9 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
     popup.classList.toggle('is-open', isOpen);
     if (isOpen) {
       input.focus();
-      badge.textContent = '0';
       badge.style.display = 'none';
     }
+  }
+
+  function formatTime() {
+    const now = new Date();
+    return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
   }
 
   function addMessage(text, role) {
@@ -28,8 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     div.textContent = text;
     const time = document.createElement('div');
     time.className = 'cobabot-msg-time';
-    const now = new Date();
-    time.textContent = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    time.textContent = formatTime();
     div.appendChild(time);
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
@@ -60,13 +62,18 @@ document.addEventListener('DOMContentLoaded', () => {
     messages.scrollTop = messages.scrollHeight;
   }
 
+  function autoResize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+  }
+
   async function sendMessage() {
     const text = input.value.trim();
     if (!text) return;
 
     input.value = '';
+    input.style.height = 'auto';
     send.disabled = true;
-    hasInteracted = true;
 
     addMessage(text, 'user');
     conversation.push({ role: 'user', text });
@@ -105,6 +112,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   send.addEventListener('click', sendMessage);
 
+  input.addEventListener('input', autoResize);
+
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -112,7 +121,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // show badge on first load after a delay (simulate unread)
   setTimeout(() => {
     if (!isOpen) {
       badge.style.display = 'flex';

@@ -169,7 +169,79 @@
     .wrap{padding:0 22px;}
   }
 </style>
-@vite('resources/css/app.css')
+<style>
+/* ── Floating Chatbot ── */
+.cobabot *{box-sizing:border-box;margin:0;padding:0;}
+
+.cobabot-btn{position:fixed!important;bottom:28px;right:28px;z-index:9999;width:60px;height:60px;border-radius:50%;border:none;background:linear-gradient(135deg,#3557E8,#4B6EF0);color:#fff;cursor:pointer;box-shadow:0 8px 32px rgba(53,87,232,0.45);display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease;}
+.cobabot-btn:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(53,87,232,0.55);}
+.cobabot-btn svg{width:26px;height:26px;}
+.cobabot-btn.is-open svg.icon-chat{display:none;}
+.cobabot-btn.is-open svg.icon-close{display:block;}
+.cobabot-btn:not(.is-open) svg.icon-chat{display:block;}
+.cobabot-btn:not(.is-open) svg.icon-close{display:none;}
+.cobabot-btn .badge{position:absolute;top:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;border:2px solid #fff;animation:cobabotPulse 2s ease-in-out infinite;}
+@keyframes cobabotPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+
+.cobabot-popup{position:fixed!important;bottom:100px;right:28px;z-index:9998;width:400px;height:600px;max-height:calc(100vh - 130px);background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(14,22,48,0.18),0 0 0 1px rgba(14,22,48,0.04);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transform:scale(0.9) translateY(20px);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s ease,visibility .3s ease;}
+.cobabot-popup.is-open{transform:scale(1) translateY(0)!important;opacity:1!important;visibility:visible!important;}
+
+.cobabot-header{background:linear-gradient(135deg,#3557E8,#2947C7);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;position:relative;overflow:hidden;}
+.cobabot-header::after{content:'';position:absolute;top:-40px;right:-40px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.cobabot-avatar{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.cobabot-header-info{flex:1;min-width:0;}
+.cobabot-header-info h3{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;letter-spacing:-0.01em;}
+.cobabot-header-info p{font-size:0.75rem;opacity:0.75;margin-top:2px;display:flex;align-items:center;gap:5px;}
+.cobabot-header-info p::before{content:'';width:7px;height:7px;border-radius:50%;background:#34d399;flex-shrink:0;}
+.cobabot-close{width:34px;height:34px;border-radius:10px;border:none;background:rgba(255,255,255,0.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .2s ease;flex-shrink:0;position:relative;z-index:1;}
+.cobabot-close:hover{background:rgba(255,255,255,0.25);}
+
+.cobabot-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:#F7F9FC;}
+.cobabot-messages::-webkit-scrollbar{width:4px;}
+.cobabot-messages::-webkit-scrollbar-track{background:transparent;}
+.cobabot-messages::-webkit-scrollbar-thumb{background:rgba(53,87,232,0.2);border-radius:4px;}
+
+.cobabot-msg{max-width:82%;padding:12px 16px;font-size:0.88rem;line-height:1.6;word-wrap:break-word;overflow-wrap:break-word;white-space:pre-wrap;animation:cobabotSlideUp .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cobabotSlideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.cobabot-msg.bot{align-self:flex-start;background:#fff;color:#0E1630;border-radius:4px 18px 18px 18px;box-shadow:0 1px 6px rgba(14,22,48,0.06);border:1px solid rgba(14,22,48,0.04);}
+.cobabot-msg.user{align-self:flex-end;background:linear-gradient(135deg,#3557E8,#4B6EF0);color:#fff;border-radius:18px 4px 18px 18px;}
+.cobabot-msg-time{font-size:0.65rem;margin-top:6px;opacity:0.45;}
+.cobabot-msg.user .cobabot-msg-time{text-align:right;opacity:0.6;}
+
+.cobabot-typing{align-self:flex-start;background:#fff;padding:14px 20px;border-radius:4px 18px 18px 18px;display:flex;gap:5px;box-shadow:0 1px 6px rgba(14,22,48,0.06);border:1px solid rgba(14,22,48,0.04);animation:cobabotSlideUp .3s cubic-bezier(.34,1.56,.64,1);}
+.cobabot-typing span{width:8px;height:8px;border-radius:50%;background:#B7BFD6;animation:cobabotBounce 1.4s ease-in-out infinite;}
+.cobabot-typing span:nth-child(2){animation-delay:.2s;}
+.cobabot-typing span:nth-child(3){animation-delay:.4s;}
+@keyframes cobabotBounce{0%,60%,100%{transform:translateY(0);opacity:0.4;}30%{transform:translateY(-8px);opacity:1;}}
+
+.cobabot-input-wrap{display:flex;gap:10px;padding:14px 16px 16px;background:#fff;border-top:1px solid rgba(14,22,48,0.06);flex-shrink:0;align-items:flex-end;}
+.cobabot-input{flex:1;border:1.5px solid rgba(14,22,48,0.1);border-radius:14px;padding:11px 16px;font-size:0.88rem;font-family:'Inter',sans-serif;color:#0E1630;outline:none;transition:border-color .2s ease,box-shadow .2s ease;resize:none;max-height:100px;line-height:1.45;}
+.cobabot-input:focus{border-color:#3557E8;box-shadow:0 0 0 3px rgba(53,87,232,0.1);}
+.cobabot-input::placeholder{color:#B7BFD6;}
+.cobabot-send{width:44px;height:44px;border-radius:14px;border:none;background:linear-gradient(135deg,#3557E8,#4B6EF0);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s ease,box-shadow .2s ease;flex-shrink:0;box-shadow:0 4px 12px rgba(53,87,232,0.3);}
+.cobabot-send:hover{transform:scale(1.06);box-shadow:0 6px 16px rgba(53,87,232,0.4);}
+.cobabot-send:active{transform:scale(0.94);}
+.cobabot-send:disabled{background:#B7BFD6;box-shadow:none;cursor:not-allowed;transform:none;}
+.cobabot-send svg{width:18px;height:18px;}
+
+.cobabot-msg.error{align-self:flex-start;background:#FEF2F2;color:#DC2626;border:1px solid rgba(220,38,38,0.12);border-radius:4px 18px 18px 18px;}
+
+.cobabot-welcome{text-align:center;padding:30px 20px 10px;}
+.cobabot-welcome-icon{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#3557E8,#4B6EF0);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;box-shadow:0 8px 24px rgba(53,87,232,0.25);}
+.cobabot-welcome h4{font-family:'Space Grotesk',sans-serif;font-size:1rem;color:#0E1630;margin-bottom:4px;}
+.cobabot-welcome p{font-size:0.8rem;color:#5B6478;line-height:1.5;}
+
+@media(max-width:768px){
+  .cobabot-popup{right:0!important;bottom:0!important;left:0!important;width:100%!important;height:100%!important;max-height:100dvh!important;border-radius:0!important;box-shadow:none!important;}
+  .cobabot-popup.is-open{transform:translateY(0)!important;}
+  .cobabot-btn{bottom:20px!important;right:20px!important;width:56px!important;height:56px!important;}
+  .cobabot-header{padding:16px!important;border-radius:0!important;}
+  .cobabot-messages{padding:16px!important;gap:10px!important;}
+  .cobabot-msg{max-width:88%!important;font-size:.86rem!important;padding:10px 14px!important;}
+  .cobabot-input-wrap{padding:12px 14px 14px!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important;}
+  .cobabot-input{font-size:16px!important;padding:10px 14px!important;}
+}
+</style>
 </head>
 <body>
 
@@ -426,9 +498,12 @@
 <!-- ── Floating Chatbot ── -->
 <div class="cobabot">
   <button class="cobabot-btn" id="cobabotBtn" aria-label="Buka chat">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
       <path d="M8 10h.01M12 10h.01M16 10h.01"/>
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
     </svg>
     <span class="badge" id="cobabotBadge" style="display:none;">1</span>
   </button>
@@ -438,29 +513,54 @@
       <div class="cobabot-avatar">🤖</div>
       <div class="cobabot-header-info">
         <h3>cobaBot</h3>
-        <p>Online • Gemini AI</p>
+        <p>Online</p>
       </div>
-      <button class="cobabot-close" id="cobabotClose" aria-label="Tutup chat">✕</button>
+      <button class="cobabot-close" id="cobabotClose" aria-label="Tutup chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
     <div class="cobabot-messages" id="cobabotMessages">
-      <div class="cobabot-msg bot">
-        Halo! Ada yang bisa saya bantu?
-        <div class="cobabot-msg-time">00:00</div>
+      <div class="cobabot-welcome">
+        <div class="cobabot-welcome-icon">🤖</div>
+        <h4>Halo! Saya cobaBot</h4>
+        <p>Asisten AI yang siap membantu Anda. Kirim pesan untuk memulai percakapan.</p>
       </div>
     </div>
 
     <div class="cobabot-input-wrap">
       <textarea class="cobabot-input" id="cobabotInput" rows="1" placeholder="Ketik pesan..." autocomplete="off"></textarea>
       <button class="cobabot-send" id="cobabotSend" aria-label="Kirim">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
         </svg>
       </button>
     </div>
   </div>
 </div>
 
-@vite('resources/js/app.js')
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const btn=document.getElementById('cobabotBtn');
+  const popup=document.getElementById('cobabotPopup');
+  const close=document.getElementById('cobabotClose');
+  const messages=document.getElementById('cobabotMessages');
+  const input=document.getElementById('cobabotInput');
+  const send=document.getElementById('cobabotSend');
+  const badge=document.getElementById('cobabotBadge');
+  let isOpen=false;
+  const conversation=[];
+  function toggle(){isOpen=!isOpen;btn.classList.toggle('is-open',isOpen);popup.classList.toggle('is-open',isOpen);if(isOpen){input.focus();badge.style.display='none';}}
+  function formatTime(){const n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+  function addMessage(text,role){const d=document.createElement('div');d.className='cobabot-msg '+role;d.textContent=text;const t=document.createElement('div');t.className='cobabot-msg-time';t.textContent=formatTime();d.appendChild(t);messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
+  function addTyping(){const d=document.createElement('div');d.className='cobabot-typing';d.id='cobabotTyping';for(let i=0;i<3;i++){const s=document.createElement('span');d.appendChild(s);}messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
+  function removeTyping(){const e=document.getElementById('cobabotTyping');if(e)e.remove();}
+  function addError(m){const d=document.createElement('div');d.className='cobabot-msg error';d.textContent=m||'Maaf, terjadi kesalahan. Silakan coba lagi.';messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
+  function autoResize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px';}
+  async function sendMessage(){const text=input.value.trim();if(!text)return;input.value='';input.style.height='auto';send.disabled=true;addMessage(text,'user');conversation.push({role:'user',text});addTyping();try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({conversation})});removeTyping();if(!res.ok){addError();return;}const data=await res.json();const reply=data.output||'';addMessage(reply,'bot');conversation.push({role:'model',text:reply});}catch{removeTyping();addError();}finally{send.disabled=false;input.focus();}}
+  btn.addEventListener('click',toggle);close.addEventListener('click',toggle);send.addEventListener('click',sendMessage);input.addEventListener('input',autoResize);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  setTimeout(()=>{if(!isOpen){badge.style.display='flex';}},5000);
+});
+</script>
 </body>
 </html>
